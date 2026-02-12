@@ -34,6 +34,7 @@ export async function POST(req: NextRequest) {
           audioId,
           model,
           defaultParamFlag: !!(extendPrompt && extendStyle && extendTitle),
+          callBackUrl: "",
           ...(extendPrompt ? { prompt: extendPrompt } : {}),
           ...(extendStyle ? { style: extendStyle } : {}),
           ...(extendTitle ? { title: extendTitle } : {}),

@@ -5,15 +5,16 @@ interface SunoGenerateParams {
   customMode: boolean;
   instrumental: boolean;
   model: string;
+  callBackUrl: string;
   style?: string;
   title?: string;
-  callBackUrl?: string;
 }
 
 interface SunoExtendParams {
   audioId: string;
   model: string;
   defaultParamFlag: boolean;
+  callBackUrl: string;
   prompt?: string;
   style?: string;
   title?: string;
@@ -68,12 +69,20 @@ export async function sunoGenerate(
     body: JSON.stringify(params),
   });
 
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Suno API error (${res.status}): ${text}`);
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    throw new Error(`Suno API error: Invalid JSON response (HTTP ${res.status})`);
   }
 
-  return res.json();
+  // SUNO API returns 200 HTTP but may have error code in JSON body
+  if (!res.ok || !data || data.code !== 200) {
+    const errorMsg = data?.msg || `HTTP ${res.status}`;
+    throw new Error(`Suno API error (${data?.code || res.status}): ${errorMsg}`);
+  }
+
+  return data;
 }
 
 export async function sunoExtend(
@@ -89,12 +98,20 @@ export async function sunoExtend(
     body: JSON.stringify(params),
   });
 
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Suno extend error (${res.status}): ${text}`);
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    throw new Error(`Suno extend error: Invalid JSON response (HTTP ${res.status})`);
   }
 
-  return res.json();
+  // SUNO API returns 200 HTTP but may have error code in JSON body
+  if (!res.ok || !data || data.code !== 200) {
+    const errorMsg = data?.msg || `HTTP ${res.status}`;
+    throw new Error(`Suno extend error (${data?.code || res.status}): ${errorMsg}`);
+  }
+
+  return data;
 }
 
 export async function sunoGetStatus(
@@ -110,10 +127,18 @@ export async function sunoGetStatus(
     }
   );
 
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Suno status error (${res.status}): ${text}`);
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    throw new Error(`Suno status error: Invalid JSON response (HTTP ${res.status})`);
   }
 
-  return res.json();
+  // SUNO API returns 200 HTTP but may have error code in JSON body
+  if (!res.ok || !data || data.code !== 200) {
+    const errorMsg = data?.msg || `HTTP ${res.status}`;
+    throw new Error(`Suno status error (${data?.code || res.status}): ${errorMsg}`);
+  }
+
+  return data;
 }

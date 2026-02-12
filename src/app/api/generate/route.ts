@@ -55,6 +55,7 @@ export async function POST(req: NextRequest) {
             customMode: false,
             instrumental,
             model,
+            callBackUrl: "",
             ...(style ? { style } : {}),
           })
         )
